@@ -1,39 +1,37 @@
+"""Jarvondis CLI entry point."""
+
 from jarvondis import Jarvondis
 from runtime.panther_surface import PantherSurface
 
 
-def main():
-    """
-    Tiny local CLI for Jarvondis.
-    Behaves like a lightweight Copilot console.
-    """
+def main() -> None:
+    """Run the local Panther-OS command surface."""
 
-    j = Jarvondis()
-surface = PantherSurface(j)
+    jarvondis = Jarvondis()
+    surface = PantherSurface(jarvondis)
 
-j.initialize()
+    jarvondis.initialize()
+    print("\n🔵 Panther-OS Command Surface online.")
+    print("Type 'exit' or 'quit' to close.\n")
 
-print("\n🔵 Panther-OS Command Surface online.")
-print("Type 'exit' or 'quit' to close.\n")
+    while True:
+        try:
+            user_input = input("You: ").strip()
 
-while True:
-    try:
-        user_input = input("You: ").strip()
+            if user_input.lower() in ("exit", "quit"):
+                print("🟣 Panther-OS shutting down. Safe travels, Captain.")
+                break
 
-        if user_input.lower() in ("exit", "quit"):
-            print("🟣 Panther-OS shutting down. Safe travels, Captain.")
+            if not user_input:
+                continue
+
+            response = surface.execute(user_input)
+            print(f"Panther-OS: {response}\n")
+        except KeyboardInterrupt:
+            print("\n🟣 Interrupted. Panther-OS powering down.")
             break
-
-        # Route through Panther-OS command surface
-        response = surface.execute(user_input)
-        print(f"Panther-OS: {response}\n")
-
-    except KeyboardInterrupt:
-        print("\n🟣 Interrupted. Panther-OS powering down.")
-        break
-
-    except Exception as e:
-        print(f"⚠️ Error: {e}")
+        except Exception as exc:
+            print(f"⚠️ Error: {exc}")
 
 
 if __name__ == "__main__":
